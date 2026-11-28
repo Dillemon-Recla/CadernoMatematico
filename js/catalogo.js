@@ -87,7 +87,9 @@ function abrirCatalogo(mf) {
   const alt = $cat.outerHeight();
   let top = r.bottom + 8;
   if (top + alt > window.innerHeight - 8) top = Math.max(8, r.top - alt - 8);
-  const left = Math.max(8, Math.min(r.left, window.innerWidth - $cat.outerWidth() - 8));
+  let left = Math.max(8, Math.min(r.left, window.innerWidth - $cat.outerWidth() - 8));
+  // No celular o teclado do sistema sobe e cobre a parte de baixo: abre no topo
+  if (window.matchMedia('(max-width: 768px)').matches) { top = 56; left = 8; }
   $cat.css({ top: `${top}px`, left: `${left}px`, visibility: 'visible' });
 
   $('#catalogo-input').trigger('focus');

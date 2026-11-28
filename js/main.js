@@ -20,9 +20,27 @@ window.addEventListener('DOMContentLoaded', () => {
     mathlive: window.MathfieldElement ? MathfieldElement.version : null
   });
 
-  // Toggle da barra lateral
+  // Toggle da barra lateral. No celular ela começa fechada e fecha sozinha
+  // ao escolher uma folha ou tocar fora (ela flutua por cima da folha).
+  const telaEstreita = () => window.matchMedia('(max-width: 768px)').matches;
+  if (telaEstreita()) $('#sidebar').addClass('escondida');
   $('#btn-toggle-sidebar').on('click', () => {
     $('#sidebar').toggleClass('escondida');
+  });
+  $('#sidebar-fundo').on('click', () => $('#sidebar').addClass('escondida'));
+  $('#lista-folhas, #btn-nova-folha').on('click', () => {
+    if (telaEstreita()) $('#sidebar').addClass('escondida');
+  });
+
+  // Botão do catálogo (telas de toque, onde a tecla \ não está à mão).
+  // mousedown/pointerdown sem default: a linha não perde o foco antes de abrir.
+  $('#btn-catalogo').on('pointerdown mousedown', e => e.preventDefault());
+  $('#btn-catalogo').on('click', () => {
+    const mf = (ultimaLinhaFocada && document.body.contains(ultimaLinhaFocada))
+      ? ultimaLinhaFocada : $('#linhas math-field').last()[0];
+    if (!mf) return;
+    registrar('usuario', 'botão do catálogo', ctxLinha(mf));
+    abrirCatalogo(mf);
   });
 
   // Criar nova folha

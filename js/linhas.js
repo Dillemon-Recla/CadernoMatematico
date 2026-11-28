@@ -1,4 +1,6 @@
 // --- LINHAS DO EDITOR ---
+let ultimaLinhaFocada = null; // para o botão do catálogo (celular não tem a tecla \ fácil)
+
 function criarLinhaDOM(valor = '', apos = null, focar = true) {
   const $linha = $(`
     <div class="code-line">
@@ -57,6 +59,38 @@ function criarLinhaDOM(valor = '', apos = null, focar = true) {
 
   mf.addEventListener('blur', () => setTimeout(fecharIntelliSense, 120));
 
+  // Enter confirma o campo atual: vai para o próximo campo vazio do template;
+  // sem campos vazios, sai do template; já fora de tudo, cria nova linha.
+  // Shift+Enter sempre cria nova linha.
+  const tratarEnter = (shift, nome) => {
+    fecharIntelliSense();
+    registrar('usuario', nome, ctxLinha(mf));
+    const feito = !shift && confirmarCampo(mf);
+    if (feito) {
+      registrar('sistema', feito, ctxLinha(mf));
+      return;
+    }
+    criarLinhaDOM('', $linha, true);
+    persistir();
+    registrar('sistema', 'criou nova linha', ctxLinha($linha.next('.code-line').find('math-field')[0]));
+  };
+
+  // No celular o ↵ não chega como keydown: o teclado virtual do MathLive (e alguns
+  // teclados do sistema) mandam um beforeinput "insertLineBreak". Tratamos igual ao Enter.
+  mf.addEventListener('beforeinput', (e) => {
+    if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if ($('#intellisense').is(':visible') && prefixoAtual.length >= 2) {
+      registrar('usuario', '↵ do celular (aceitar sugestão)', ctxLinha(mf));
+      aplicarSugestao(mf, sugestoesAtuais[idxSugestao]);
+      return;
+    }
+    tratarEnter(false, 'Enter (teclado do celular)');
+  }, true);
+
+  mf.addEventListener('focus', () => { ultimaLinhaFocada = mf; });
+
   mf.addEventListener('keydown', (e) => {
     const aberto = $('#intellisense').is(':visible');
     if (aberto) {
@@ -106,22 +140,10 @@ function criarLinhaDOM(valor = '', apos = null, focar = true) {
       return;
     }
 
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' || e.keyCode === 13) {
       e.preventDefault();
       e.stopPropagation();
-      fecharIntelliSense();
-      registrar('usuario', e.shiftKey ? 'Shift+Enter' : 'Enter', ctxLinha(mf));
-      // Enter confirma o campo atual: vai para o próximo campo vazio do template;
-      // sem campos vazios, sai do template; já fora de tudo, cria nova linha.
-      // Shift+Enter sempre cria nova linha.
-      const feito = !e.shiftKey && confirmarCampo(mf);
-      if (feito) {
-        registrar('sistema', feito, ctxLinha(mf));
-        return;
-      }
-      criarLinhaDOM('', $linha, true);
-      persistir();
-      registrar('sistema', 'criou nova linha', ctxLinha($linha.next('.code-line').find('math-field')[0]));
+      tratarEnter(e.shiftKey, e.shiftKey ? 'Shift+Enter' : 'Enter');
       return;
     }
 

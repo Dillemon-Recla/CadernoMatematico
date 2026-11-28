@@ -541,6 +541,92 @@ math-field::part(menu-toggle) { display: none; }
 .log-det .log-k { color: var(--muted); }
 .log-vazio { padding: 16px; color: var(--muted); text-align: center; }
 
+/* BOTÃO DO CATÁLOGO: só em telas de toque/estreitas (no PC a tecla \ resolve) */
+#btn-catalogo {
+  display: none;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#sidebar-fundo { display: none; }
+
+@media (pointer: coarse) {
+  #btn-catalogo { display: inline-block; }
+  .folha-item .del-folha { opacity: 1; } /* sem hover no toque */
+}
+
+/* CELULAR / TELA ESTREITA */
+@media (max-width: 768px) {
+  body { height: 100dvh; }
+
+  /* Barra lateral vira gaveta por cima do conteúdo */
+  #sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(280px, 85vw);
+    z-index: 9500;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease;
+  }
+  #sidebar.escondida {
+    margin-left: 0;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  #sidebar:not(.escondida) ~ #sidebar-fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9400;
+    background: rgba(15, 23, 42, 0.4);
+  }
+
+  /* Topbar: título encolhe, escopo rola de lado, atalhos de teclado somem */
+  .topbar { padding: 0 8px; gap: 8px; }
+  .topbar-left { gap: 6px; min-width: 0; flex-shrink: 1; }
+  #titulo-folha-input { width: 100%; min-width: 0; max-width: 40vw; padding: 3px 4px; }
+  .simbolos-bar {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .simbolos-bar > span:first-child { display: none; }
+  .topbar-right { gap: 6px; flex-shrink: 0; }
+  .topbar-right .atalhos { display: none; }
+  #btn-catalogo { display: inline-block; }
+
+  /* Folha ocupa a tela toda */
+  .workspace { padding: 8px; }
+  .sheet { padding: 10px 6px; min-height: calc(100% - 8px); border-radius: 6px; }
+
+  .code-line { flex-wrap: wrap; min-height: 42px; padding: 2px 4px; }
+  .line-num { width: 20px; }
+  math-field { min-width: 0; max-width: calc(100% - 20px); font-size: 1.2rem; }
+  .linter-badge {
+    margin: 0 0 4px 22px;
+    white-space: normal;
+    font-size: 0.7rem;
+  }
+
+  /* Popups cabem na tela */
+  #catalogo { width: calc(100vw - 16px); }
+  #catalogo-lista { max-height: 40dvh; }
+  .cat-rodape { display: none; }
+  #intellisense { min-width: 0; max-width: calc(100vw - 16px); }
+  #painel-log { width: 100vw; }
+  .modal-box { margin: 0 12px; }
+}
+
 kbd {
   background: #e2e8f0;
   padding: 1px 5px;

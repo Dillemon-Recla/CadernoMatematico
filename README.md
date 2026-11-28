@@ -22,6 +22,12 @@ O catálogo também tem letras gregas, relações, conjuntos, setas e funções,
 
 **Potência** (`pot`, ou `\expoente` / `\potencia` no catálogo): o cursor começa na **base**; `Enter` leva ao **expoente**. Se a base tem mais de um termo (ex.: `x+1`), ela ganha parênteses sozinha: `(x+1)ⁿ`.
 
+## No celular
+
+- O `↵` do teclado virtual funciona igual ao `Enter` do PC: confirma o campo atual e só cria linha nova quando não há mais nível para sair.
+- O botão **`\ Catálogo`** na barra de cima abre o catálogo na linha em que você estava (no celular a tecla `\` não fica à mão).
+- A barra lateral vira uma gaveta: abre no `☰` e fecha ao tocar fora ou escolher uma folha.
+
 ## Dados
 
 As folhas ficam no `localStorage` do navegador (não vão para nenhum servidor). Cada navegador/dispositivo tem seus próprios dados, e limpar os dados do site apaga as folhas.
