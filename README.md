@@ -67,16 +67,20 @@ Para acrescentar um caso, edite `testes/casos.js`.
 
 ## Publicar no GitHub Pages
 
-1. Crie um repositório no GitHub (ex.: `caderno-matematico`).
-2. Envie os arquivos:
+O deploy é feito pelo GitHub Actions ([.github/workflows/pages.yml](.github/workflows/pages.yml)):
 
-   ```powershell
-   git init -b main
-   git add .
-   git commit -m "Caderno matemático"
-   git remote add origin https://github.com/SEU_USUARIO/caderno-matematico.git
-   git push -u origin main
-   ```
+- **`dev`**: branch de trabalho; push nele não publica nada.
+- **`main`**: o que está no ar. Cada push no `main` publica o site sozinho.
 
-3. No repositório: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, pasta `/ (root)`, **Save**.
-4. Em 1–2 minutos o site fica em `https://SEU_USUARIO.github.io/caderno-matematico/`.
+Configuração (uma vez só): no repositório, **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Para publicar o que está no `dev`:
+
+```powershell
+git checkout main
+git merge dev
+git push
+git checkout dev
+```
+
+O andamento aparece na aba **Actions**, e o site fica em `https://dillemon-recla.github.io/CadernoMatematico/` (a varredura em `.../CadernoMatematico/testes/`). Também dá para publicar na mão em **Actions → Publicar no GitHub Pages → Run workflow**.
