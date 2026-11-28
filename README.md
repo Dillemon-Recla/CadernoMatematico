@@ -1,0 +1,82 @@
+# Caderno Matemático — IDE Fluida
+
+Caderno de rascunho matemático 100% no navegador: cada linha é um campo [MathLive](https://mathlive.io), com autocomplete, linter de delimitadores e várias folhas salvas localmente.
+
+## Atalhos
+
+| Tecla | Ação |
+|---|---|
+| `Enter` | Confirma o nível atual: dentro de `(` fecha o parêntese e sai só dele; dentro de um template (fração, raiz, matriz…) vai para o próximo campo vazio ou sai do template; fora de tudo, cria nova linha |
+| `Ctrl+Backspace` | Volta para dentro do parêntese ou da estrutura logo à esquerda do cursor (o inverso do `Enter`) |
+| `Shift+Enter` | Nova linha direto, de qualquer lugar |
+| `Ctrl+D` | Duplica a linha atual |
+| `Backspace` (linha vazia) | Remove a linha e volta para a anterior |
+| `/` | Fração |
+| `Tab` | Aceita a sugestão |
+| `\` ou `Ctrl+Espaço` | Abre o catálogo com barra de busca (`↑`/`↓` navega, `Enter`/`Tab` insere, `Esc` fecha) |
+
+Gatilhos de snippet (digitados direto na linha): `sis`, `mat`, `bmat`, `rai`, `nrai`, `lim`, `int`, `sum`, `der`, `par`, `vet`, `norm`, `sen`, além das funções definidas na folha (ex.: `f(x) = ...`).
+
+O catálogo também tem letras gregas, relações, conjuntos, setas e funções, e busca pelo nome em português (ex.: `\pertence`, `\infinito`, `\uniao`). Se a busca não encontra nada, `Enter` insere o comando LaTeX digitado (ex.: `\aleph`).
+
+## Dados
+
+As folhas ficam no `localStorage` do navegador (não vão para nenhum servidor). Cada navegador/dispositivo tem seus próprios dados, e limpar os dados do site apaga as folhas.
+
+## Logs
+
+O botão **Logs** (canto superior direito) abre um painel com o histórico do que você fez (`USUÁRIO`: Enter, Ctrl+Backspace, catálogo, edições, folhas…) e do que o sistema fez em resposta (`SISTEMA`: fechou o parêntese, foi para o próximo campo, inseriu do catálogo…), além de erros de JavaScript (`ERRO`). Cada registro traz a hora, a linha, a posição do cursor e o conteúdo da linha.
+
+- **Baixar** salva tudo num arquivo `.json`, útil para mandar quando algo der errado.
+- **Copiar** copia como texto; **Limpar** apaga só o log (as folhas não são afetadas).
+- Ficam guardados os últimos 1000 registros, no `localStorage` deste navegador (chave `caderno_matematico_log_v1`), e nada vai para servidor.
+
+## Estrutura dos arquivos
+
+```
+index.html          só o HTML; carrega o CSS e os scripts na ordem abaixo
+css/estilo.css      todo o visual
+js/armazenamento.js salvar/carregar no localStorage (e migrar dos cookies antigos)
+js/log.js           registrar() e captura de erros
+js/painel-log.js    painel de Logs (filtros, baixar, copiar, limpar)
+js/estado.js        estado das folhas e persistir()
+js/linter.js        aviso de LaTeX mal formado na linha
+js/snippets.js      lista de snippets (gatilhos) e símbolos do catálogo
+js/intellisense.js  sugestões enquanto digita + Tab
+js/catalogo.js      catálogo aberto com \
+js/navegacao.js     Enter confirma campo/parêntese, Ctrl+Backspace volta para dentro
+js/linhas.js        cria cada linha e trata as teclas
+js/folhas.js        barra lateral e troca de folhas
+js/main.js          inicialização
+testes/             varredura automática (ver abaixo)
+```
+
+Os scripts são `<script>` comuns (sem módulos nem build), então o site continua funcionando direto no GitHub Pages ou abrindo o `index.html`.
+
+## Varredura automática (testes)
+
+Abra `testes/index.html` por um servidor local (ex.: `python -m http.server` na pasta e acesse `http://localhost:8000/testes/`). Ela carrega o caderno em **modo teste** (`index.html?teste`, que usa chaves separadas no `localStorage` e não toca nas suas folhas) e verifica, para cada item do catálogo e snippet, em vários contextos (linha vazia, dentro de parêntese, fração, expoente, raiz) e combinações:
+
+- o Enter confirma um nível por vez e só quebra a linha quando não sobra nenhum;
+- o Enter nunca apaga nem troca o que foi digitado, e não deixa campo vazio, `)` invisível ou `(` sem par;
+- Ctrl+Backspace só move o cursor para dentro e depois os Enters saem de novo;
+- gatilho + Tab e o catálogo pela tecla `\` inserem o mesmo que o item direto;
+- nenhum erro de JavaScript.
+
+Para acrescentar um caso, edite `testes/casos.js`.
+
+## Publicar no GitHub Pages
+
+1. Crie um repositório no GitHub (ex.: `caderno-matematico`).
+2. Envie os arquivos:
+
+   ```powershell
+   git init -b main
+   git add .
+   git commit -m "Caderno matemático"
+   git remote add origin https://github.com/SEU_USUARIO/caderno-matematico.git
+   git push -u origin main
+   ```
+
+3. No repositório: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, pasta `/ (root)`, **Save**.
+4. Em 1–2 minutos o site fica em `https://SEU_USUARIO.github.io/caderno-matematico/`.

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caderno Matemático — IDE Fluida</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- Versão fixada: evita que uma atualização do MathLive quebre o site sem aviso -->
+  <script defer src="https://unpkg.com/mathlive@0.111.4/mathlive.min.js"></script>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+  <!-- BARRA LATERAL RETRÁTIL -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <span>Caderno Matemático</span>
+    </div>
+    <div class="sidebar-actions">
+      <button class="btn-side btn-novo" id="btn-nova-folha">+ Nova Folha</button>
+      <button class="btn-side btn-apagar" id="btn-abrir-modal-apagar">Apagar Tudo</button>
+    </div>
+    <div id="lista-folhas"></div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div id="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" title="Mostrar/Esconder barra lateral">☰</button>
+        <input type="text" id="titulo-folha-input" value="Rascunho 1" />
+      </div>
+      <div class="simbolos-bar" id="simbolos-bar">
+        <span>Escopo:</span>
+      </div>
+      <div class="topbar-right">
+        <div>
+          <kbd>/</kbd> fração &bull; <kbd>Tab</kbd> completa &bull; <kbd>\</kbd> catálogo &bull; <kbd>Ctrl+D</kbd> duplica
+        </div>
+        <button id="btn-log" title="Ver o que você fez e o que o sistema fez">Logs</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="sheet" id="sheet">
+        <div id="linhas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP INTELLISENSE -->
+  <div id="intellisense"></div>
+
+  <!-- CATÁLOGO ABERTO COM \ -->
+  <div id="catalogo">
+    <div class="cat-busca">
+      <span class="cat-barra">\</span>
+      <input type="text" id="catalogo-input" placeholder="Buscar símbolo, snippet ou função…" autocomplete="off" spellcheck="false" />
+    </div>
+    <div id="catalogo-lista"></div>
+    <div class="cat-rodape"><kbd>↑</kbd><kbd>↓</kbd> navegar &bull; <kbd>Enter</kbd> inserir &bull; <kbd>Esc</kbd> fechar &bull; sem resultado, <kbd>Enter</kbd> insere <code>\comando</code></div>
+  </div>
+
+  <!-- PAINEL DE LOG (não rouba o foco da linha) -->
+  <aside id="painel-log">
+    <div class="log-topo">
+      <div class="log-titulo">
+        <span>Logs <span class="log-total" id="log-total"></span></span>
+      </div>
+      <div class="log-filtros">
+        <label><input type="checkbox" data-origem="usuario" checked> Usuário</label>
+        <label><input type="checkbox" data-origem="sistema" checked> Sistema</label>
+        <label><input type="checkbox" data-origem="erro" checked> Erros</label>
+      </div>
+      <div class="log-acoes">
+        <button id="log-baixar" title="Baixar como arquivo .json">Baixar</button>
+        <button id="log-copiar" title="Copiar como texto">Copiar</button>
+        <button id="log-limpar" class="log-limpar">Limpar</button>
+        <button id="log-fechar" class="log-fechar">Fechar</button>
+      </div>
+    </div>
+    <div id="log-lista"></div>
+  </aside>
+
+  <!-- TELA DE CONFIRMAÇÃO PARA APAGAR TUDO -->
+  <div id="modal-overlay">
+    <div class="modal-box">
+      <h3>Apagar todos os dados salvos?</h3>
+      <p>Esta ação removerá permanentemente todas as folhas e fórmulas salvas neste navegador. Não será possível desfazer.</p>
+      <div class="modal-actions">
+        <button class="btn-modal" id="btn-cancelar-apagar">Cancelar</button>
+        <button class="btn-modal btn-modal-danger" id="btn-confirmar-apagar">Sim, apagar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts em ordem de dependência (todos compartilham o escopo global) -->
+  <script src="js/armazenamento.js"></script>
+  <script src="js/log.js"></script>
+  <script src="js/painel-log.js"></script>
+  <script src="js/estado.js"></script>
+  <script src="js/linter.js"></script>
+  <script src="js/snippets.js"></script>
+  <script src="js/intellisense.js"></script>
+  <script src="js/catalogo.js"></script>
+  <script src="js/navegacao.js"></script>
+  <script src="js/linhas.js"></script>
+  <script src="js/folhas.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

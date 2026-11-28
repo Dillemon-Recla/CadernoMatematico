@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varredura — Caderno Matemático</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 20px 24px; color: #0f172a; background: #f8fafc; }
+    h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    p.sub { margin: 0 0 14px; color: #64748b; font-size: 0.85rem; }
+    .barra { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+    button { padding: 6px 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+    #status { font-weight: 600; }
+    #status.sem-falha { color: #15803d; }
+    #status.com-falha { color: #b91c1c; }
+    table { border-collapse: collapse; width: 100%; background: #fff; font-size: 0.8rem; }
+    td { padding: 4px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    tr.grupo td { background: #e2e8f0; font-weight: 700; padding-top: 8px; }
+    td.res { width: 20px; text-align: center; }
+    td.nome { width: 260px; }
+    td.det { font-family: monospace; color: #475569; word-break: break-all; }
+    tr.ok td.res { color: #15803d; }
+    tr.falha td { background: #fef2f2; }
+    tr.falha td.res { color: #b91c1c; font-weight: 700; }
+    body.so-falhas tr.ok { display: none; }
+    /* o caderno precisa estar visível para o MathLive desenhar */
+    #caderno { width: 900px; height: 300px; border: 1px solid #cbd5e1; margin-top: 16px; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Varredura do Enter / Ctrl+Backspace</h1>
+  <p class="sub">Testa cada item do catálogo, gatilho e combinação no caderno de verdade (em modo teste, sem tocar nas suas folhas).</p>
+  <div class="barra">
+    <button id="rodar">Rodar de novo</button>
+    <label><input type="checkbox" id="so-falhas" checked> Mostrar só as falhas</label>
+    <span id="status"></span>
+  </div>
+  <table><tbody id="resultados"></tbody></table>
+  <iframe id="caderno" title="caderno em modo teste"></iframe>
+
+  <script src="motor.js"></script>
+  <script src="casos.js"></script>
+  <script src="executar.js"></script>
+</body>
+</html>

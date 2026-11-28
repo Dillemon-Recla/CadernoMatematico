@@ -1,0 +1,17 @@
+# Configuração local do Claude Code / editores
+.claude/
+.vscode/
+.idea/
+
+# Lixo do sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs baixados pelo botão "Baixar" do painel de Logs
+caderno-log-*.json
+
+# Temporários
+*.tmp
+*.bak
+*.backup.html
