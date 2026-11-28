@@ -17,10 +17,19 @@
       <span>Caderno Matemático</span>
     </div>
     <div class="sidebar-actions">
-      <button class="btn-side btn-novo" id="btn-nova-folha">+ Nova Folha</button>
+      <div class="linha-botoes">
+        <button class="btn-side btn-novo" id="btn-nova-folha">+ Nova Folha</button>
+        <button class="btn-side btn-sec" id="btn-novo-grupo" title="Agrupar folhas">+ Grupo</button>
+      </div>
+      <div class="linha-botoes">
+        <button class="btn-side btn-sec" id="btn-baixar-tudo" title="Baixar todas as folhas em PDF ou JSON">⤓ Baixar tudo</button>
+        <button class="btn-side btn-sec" id="btn-importar" title="Abrir um JSON baixado antes">⤒ Importar</button>
+      </div>
+      <input type="file" id="input-importar" accept=".json,application/json" hidden />
       <button class="btn-side btn-apagar" id="btn-abrir-modal-apagar">Apagar Tudo</button>
     </div>
     <div id="lista-folhas"></div>
+    <button id="btn-privacidade" class="sidebar-rodape">Privacidade e dados salvos</button>
   </aside>
   <!-- No celular a barra lateral flutua por cima; tocar fora fecha -->
   <div id="sidebar-fundo"></div>
@@ -36,6 +45,7 @@
         <span>Escopo:</span>
       </div>
       <div class="topbar-right">
+        <button id="btn-nao-salvo" title="Nada está sendo salvo neste navegador. Toque para mudar.">⚠ não salvo</button>
         <button id="btn-catalogo" title="Abrir o catálogo (o mesmo da tecla \)">\ Catálogo</button>
         <div class="atalhos">
           <kbd>/</kbd> divisão &bull; <kbd>Alt+/</kbd> fração &bull; <kbd>Tab</kbd> completa &bull; <kbd>\</kbd> catálogo &bull; <kbd>Ctrl+D</kbd> duplica
@@ -63,6 +73,28 @@
     <div id="catalogo-lista"></div>
     <div class="cat-rodape"><kbd>↑</kbd><kbd>↓</kbd> navegar &bull; <kbd>Enter</kbd> inserir &bull; <kbd>Esc</kbd> fechar &bull; sem resultado, <kbd>Enter</kbd> insere <code>\comando</code></div>
   </div>
+
+  <!-- MENU ⋮ DE FOLHAS E GRUPOS -->
+  <div id="menu-acoes"></div>
+
+  <!-- AVISOS RÁPIDOS -->
+  <div id="aviso-toast" role="status"></div>
+
+  <!-- PERMISSÃO PARA GUARDAR DADOS (não bloqueia a tela nem tira o foco) -->
+  <div id="privacidade" role="region" aria-label="Permissão para guardar dados">
+    <div class="priv-texto">
+      <strong>Posso guardar suas folhas neste navegador?</strong>
+      <p>O caderno salva as folhas, os grupos e o registro de uso (logs) no armazenamento local do navegador (<code>localStorage</code>, parecido com cookies). Nada é enviado para servidor nem compartilhado; não há cookies de rastreamento ou anúncios. As bibliotecas jQuery e MathLive são carregadas de CDNs públicas.</p>
+      <p id="privacidade-extra"></p>
+    </div>
+    <div class="priv-botoes">
+      <button id="btn-recusar-dados" class="btn-modal">Não salvar</button>
+      <button id="btn-aceitar-dados" class="btn-modal btn-modal-primario">Permitir e salvar</button>
+    </div>
+  </div>
+
+  <!-- ÁREA SÓ PARA IMPRESSÃO / PDF -->
+  <div id="impressao"></div>
 
   <!-- PAINEL DE LOG (não rouba o foco da linha) -->
   <aside id="painel-log">
@@ -109,6 +141,8 @@
   <script src="js/navegacao.js"></script>
   <script src="js/linhas.js"></script>
   <script src="js/folhas.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/privacidade.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

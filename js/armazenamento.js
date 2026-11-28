@@ -39,7 +39,43 @@ function carregarCookiesAntigos() {
 }
 
 
+// --- PERMISSÃO PARA GUARDAR DADOS ---
+// Nada é gravado no navegador antes de a pessoa aceitar. "Aceitar" fica guardado
+// no localStorage; "Não salvar" fica só no sessionStorage (pergunta de novo na
+// próxima visita) — guardar a recusa para sempre já seria guardar dado sem permissão.
+const CONSENT_KEY = 'caderno_matematico_consentimento';
+
+function estadoConsentimento() {
+  if (MODO_TESTE) return 'sim';
+  try {
+    if (localStorage.getItem(CONSENT_KEY) === 'sim') return 'sim';
+    if (sessionStorage.getItem(CONSENT_KEY) === 'nao') return 'nao';
+  } catch { /* armazenamento bloqueado */ }
+  return null; // ainda não respondeu
+}
+
+function podeSalvar() { return estadoConsentimento() === 'sim'; }
+
+function darConsentimento() {
+  try {
+    sessionStorage.removeItem(CONSENT_KEY);
+    localStorage.setItem(CONSENT_KEY, 'sim');
+  } catch { /* bloqueado */ }
+}
+
+// Recusar também apaga o que já estava salvo (o que está na tela continua até fechar a aba)
+function recusarConsentimento() {
+  try {
+    localStorage.removeItem(CONSENT_KEY);
+    localStorage.removeItem(STORAGE_KEY);
+    if (typeof LOG_KEY !== 'undefined') localStorage.removeItem(LOG_KEY);
+    limparCookiesAntigos();
+    sessionStorage.setItem(CONSENT_KEY, 'nao');
+  } catch { /* bloqueado */ }
+}
+
 function salvarEstado(estado) {
+  if (!podeSalvar()) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
   } catch (err) {

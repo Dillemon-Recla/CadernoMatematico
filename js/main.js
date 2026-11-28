@@ -2,18 +2,21 @@
 window.addEventListener('DOMContentLoaded', () => {
   const salvo = carregarEstado();
   if (salvo && Array.isArray(salvo.folhas) && salvo.folhas.length > 0) {
-    appState = salvo;
+    appState = normalizarEstado(salvo);
     if (!appState.folhas.some(f => f.id === appState.folhaAtivaId)) {
       appState.folhaAtivaId = appState.folhas[0].id;
     }
   } else {
-    const inicial = criarObjetoFolha('Rascunho 1');
-    appState = { folhaAtivaId: inicial.id, folhas: [inicial] };
+    // Primeira visita: começa com uma folha de exemplo
+    const exemplo = criarFolhaExemplo();
+    appState = { folhaAtivaId: exemplo.id, grupos: [], folhas: [exemplo] };
   }
 
   selecionarFolha(appState.folhaAtivaId);
   configurarCatalogo();
   configurarPainelLog();
+  configurarExportacao();
+  configurarPrivacidade();
   registrar('sistema', 'abriu o caderno', {
     folhas: appState.folhas.length,
     folhaAtiva: (appState.folhas.find(f => f.id === appState.folhaAtivaId) || {}).titulo,
@@ -43,7 +46,19 @@ window.addEventListener('DOMContentLoaded', () => {
     abrirCatalogo(mf);
   });
 
-  // Criar nova folha
+  // Soltar uma folha arrastada fora dos grupos tira ela do grupo
+  aceitarSoltar($('#lista-folhas'), null);
+
+  // Criar novo grupo (já abre o nome para editar)
+  $('#btn-novo-grupo').on('click', () => {
+    const g = criarObjetoGrupo();
+    appState.grupos.push(g);
+    registrar('usuario', 'criou grupo', { grupo: g.nome });
+    salvarEstado(appState);
+    renomearGrupo(g);
+  });
+
+  // Criar nova folha (em branco)
   $('#btn-nova-folha').on('click', () => {
     persistir();
     const nova = criarObjetoFolha();
@@ -77,8 +92,8 @@ window.addEventListener('DOMContentLoaded', () => {
   $('#btn-confirmar-apagar').on('click', () => {
     registrar('usuario', 'apagou todos os dados', { folhas: appState.folhas.length });
     limparTodosDados();
-    const nova = criarObjetoFolha('Rascunho 1');
-    appState = { folhaAtivaId: nova.id, folhas: [nova] };
+    const nova = criarObjetoFolha('Folha 1');
+    appState = { folhaAtivaId: nova.id, grupos: [], folhas: [nova] };
     selecionarFolha(nova.id);
     $('#modal-overlay').hide();
   });

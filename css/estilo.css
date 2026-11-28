@@ -115,15 +115,6 @@ body {
   border-left: 3px solid var(--primary);
 }
 
-.folha-item .del-folha {
-  opacity: 0;
-  color: #94a3b8;
-  font-size: 0.8rem;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-.folha-item:hover .del-folha { opacity: 1; }
-.folha-item .del-folha:hover { background: var(--danger); color: #fff; }
 
 /* ÁREA PRINCIPAL */
 #main-area {
@@ -558,7 +549,6 @@ math-field::part(menu-toggle) { display: none; }
 
 @media (pointer: coarse) {
   #btn-catalogo { display: inline-block; }
-  .folha-item .del-folha { opacity: 1; } /* sem hover no toque */
 }
 
 /* CELULAR / TELA ESTREITA */
@@ -633,4 +623,198 @@ kbd {
   border-radius: 3px;
   font-family: monospace;
   font-size: 0.75rem;
+}
+
+/* --- BARRA LATERAL: botões em linha, grupos e menu ⋮ --- */
+.linha-botoes { display: flex; gap: 8px; }
+.linha-botoes .btn-side { flex: 1; justify-content: center; padding: 8px 6px; }
+.btn-sec { background: #1e293b; color: #cbd5e1; }
+.btn-sec:hover { background: #334155; color: #fff; }
+
+.folha-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.btn-mais {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  flex-shrink: 0;
+}
+.folha-item:hover .btn-mais, .folha-item.ativa .btn-mais,
+.grupo-cab:hover .btn-mais, .btn-mais:focus-visible { opacity: 1; }
+.btn-mais:hover { background: #334155; color: #fff; }
+
+.grupo { border-radius: 6px; }
+.grupo.soltando, #lista-folhas.soltando { outline: 2px dashed var(--primary); outline-offset: -2px; }
+.grupo-cab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #94a3b8;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.grupo-cab:hover { background: var(--bg-sidebar-hover); color: #e2e8f0; }
+.grupo-seta { width: 10px; font-size: 0.7rem; }
+.grupo-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grupo-qtd { font-weight: 500; color: #64748b; }
+.grupo-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  text-transform: none;
+  color: #fff;
+  background: #0b1222;
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.grupo-folhas { display: none; flex-direction: column; gap: 2px; padding-left: 12px; margin-bottom: 4px; }
+.grupo.aberto .grupo-folhas { display: flex; }
+.grupo-vazio { font-size: 0.75rem; color: #64748b; padding: 6px 10px; font-style: italic; }
+.sem-grupo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 10px 8px 4px;
+}
+
+.sidebar-rodape {
+  background: none;
+  border: none;
+  border-top: 1px solid #1e293b;
+  color: #64748b;
+  font-size: 0.75rem;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-rodape:hover { color: #cbd5e1; }
+
+#menu-acoes {
+  display: none;
+  position: fixed;
+  z-index: 9800;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  padding: 4px;
+}
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  color: #0f172a;
+  cursor: pointer;
+}
+.menu-item:hover:not(:disabled) { background: #f1f5f9; }
+.menu-item:disabled { color: #94a3b8; cursor: default; }
+.menu-item.perigo { color: var(--danger); }
+.menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
+
+/* --- AVISO RÁPIDO --- */
+#aviso-toast {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 9900;
+  background: #0f172a;
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+#aviso-toast.erro { background: var(--danger); }
+
+/* --- PERMISSÃO DE DADOS --- */
+#privacidade {
+  display: none;
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  z-index: 9700;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+  padding: 16px 18px;
+}
+#privacidade strong { font-size: 0.95rem; }
+#privacidade p { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+#privacidade-extra { color: #0f172a !important; }
+.priv-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.btn-modal-primario { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+#btn-nao-salvo {
+  display: none;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .btn-mais { opacity: 1; }
+}
+@media (max-width: 768px) {
+  #privacidade { left: 8px; right: 8px; bottom: 8px; padding: 12px 14px; }
+  .priv-botoes .btn-modal { flex: 1; }
+  #btn-nao-salvo { padding: 4px 6px; }
+}
+
+/* --- IMPRESSÃO / PDF --- */
+#impressao { display: none; }
+@media print {
+  @page { margin: 18mm 16mm; }
+  body.imprimindo { display: block; height: auto; overflow: visible; background: #fff; }
+  body.imprimindo > *:not(#impressao) { display: none !important; }
+  body.imprimindo #impressao { display: block; }
+  .imp-folha { break-after: page; color: #0f172a; font-family: system-ui, sans-serif; }
+  .imp-folha:last-child { break-after: auto; }
+  .imp-folha h1 { font-size: 18pt; margin: 0 0 2pt; }
+  .imp-grupo { font-size: 10pt; color: #64748b; margin-bottom: 10pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  .imp-linhas { padding-left: 22pt; margin: 12pt 0 0; }
+  .imp-linhas li { margin: 0 0 8pt; break-inside: avoid; color: #94a3b8; font-size: 9pt; }
+  .imp-linhas math-field {
+    font-size: 15pt;
+    border: none;
+    background: none;
+    padding: 0;
+    color: #0f172a;
+    vertical-align: middle;
+  }
+  .imp-linhas math-field::part(menu-toggle),
+  .imp-linhas math-field::part(virtual-keyboard-toggle) { display: none; }
+  .imp-vazia { font-style: italic; }
 }

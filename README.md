@@ -28,9 +28,24 @@ O catálogo também tem letras gregas, relações, conjuntos, setas e funções,
 - O botão **`\ Catálogo`** na barra de cima abre o catálogo na linha em que você estava (no celular a tecla `\` não fica à mão).
 - A barra lateral vira uma gaveta: abre no `☰` e fecha ao tocar fora ou escolher uma folha.
 
-## Dados
+## Folhas e grupos
 
-As folhas ficam no `localStorage` do navegador (não vão para nenhum servidor). Cada navegador/dispositivo tem seus próprios dados, e limpar os dados do site apaga as folhas.
+- Na primeira visita o caderno abre com uma folha **Exemplo**; **+ Nova Folha** sempre vem em branco.
+- **+ Grupo** cria um grupo (o nome já abre para editar). Para pôr folhas nele: arraste a folha para o grupo (no computador) ou use **⋮ → Mover para…** (no celular). Clicar no nome do grupo abre/fecha.
+- **⋮ da folha**: baixar em PDF ou JSON, mover para um grupo, criar grupo com ela, excluir.
+- **⋮ do grupo**: nova folha no grupo, renomear, baixar o grupo em PDF ou JSON, desfazer o grupo (as folhas ficam).
+- **⤓ Baixar tudo**: todas as folhas em PDF ou em JSON (backup). **⤒ Importar** abre um JSON baixado antes e *junta* as folhas às atuais (não apaga nada; grupos com o mesmo nome são reaproveitados).
+- O PDF usa a impressão do navegador: na janela que abre, escolha **Salvar como PDF**. Cada folha começa numa página nova.
+
+## Dados e permissão
+
+Antes de guardar qualquer coisa, o caderno pergunta (aviso embaixo da tela, que não tira o foco da linha):
+
+- **Permitir e salvar**: folhas, grupos e logs ficam no `localStorage` deste navegador (nada vai para servidor). Cada navegador/dispositivo tem seus próprios dados, e limpar os dados do site apaga as folhas.
+- **Não salvar**: dá para usar normalmente, mas tudo some ao fechar a aba; aparece o aviso **⚠ não salvo** no topo. Se já havia folhas salvas, elas são apagadas deste navegador. A recusa só vale para esta aba, então a pergunta volta na próxima visita.
+- **Privacidade e dados salvos** (rodapé da barra lateral) ou o **⚠ não salvo** reabrem o aviso para mudar de ideia.
+
+O site não usa cookies de rastreamento nem anúncios. jQuery e MathLive vêm de CDNs públicas (code.jquery.com e unpkg.com).
 
 ## Logs
 
@@ -38,24 +53,26 @@ O botão **Logs** (canto superior direito) abre um painel com o histórico do qu
 
 - **Baixar** salva tudo num arquivo `.json`, útil para mandar quando algo der errado.
 - **Copiar** copia como texto; **Limpar** apaga só o log (as folhas não são afetadas).
-- Ficam guardados os últimos 1000 registros, no `localStorage` deste navegador (chave `caderno_matematico_log_v1`), e nada vai para servidor.
+- Ficam guardados os últimos 1000 registros, no `localStorage` deste navegador (chave `caderno_matematico_log_v1`), e nada vai para servidor. Sem permissão para salvar, o log fica só na memória da aba.
 
 ## Estrutura dos arquivos
 
 ```
 index.html          só o HTML; carrega o CSS e os scripts na ordem abaixo
 css/estilo.css      todo o visual
-js/armazenamento.js salvar/carregar no localStorage (e migrar dos cookies antigos)
+js/armazenamento.js salvar/carregar no localStorage, permissão de dados (e migrar dos cookies antigos)
 js/log.js           registrar() e captura de erros
 js/painel-log.js    painel de Logs (filtros, baixar, copiar, limpar)
-js/estado.js        estado das folhas e persistir()
+js/estado.js        estado das folhas/grupos, folha de exemplo e persistir()
 js/linter.js        aviso de LaTeX mal formado na linha
 js/snippets.js      lista de snippets (gatilhos) e símbolos do catálogo
 js/intellisense.js  sugestões enquanto digita + Tab
 js/catalogo.js      catálogo aberto com \
 js/navegacao.js     Enter confirma campo/parêntese, Ctrl+Backspace volta para dentro
 js/linhas.js        cria cada linha e trata as teclas
-js/folhas.js        barra lateral e troca de folhas
+js/folhas.js        barra lateral, grupos, menu ⋮ e troca de folhas
+js/exportar.js      baixar PDF/JSON e importar JSON
+js/privacidade.js   aviso de permissão para guardar dados
 js/main.js          inicialização
 testes/             varredura automática (ver abaixo)
 ```

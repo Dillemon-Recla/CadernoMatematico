@@ -11,6 +11,7 @@ let logSalvarTimer = null;
 function salvarLogs() {
   clearTimeout(logSalvarTimer);
   logSalvarTimer = null;
+  if (!podeSalvar()) return; // sem permissão o log fica só na memória
   try { localStorage.setItem(LOG_KEY, JSON.stringify(logs)); }
   catch { /* cheio ou bloqueado: o log nunca pode travar o editor */ }
 }
