@@ -44,9 +44,10 @@ const Motor = {
     mf.insert(latex, { selectionMode: 'placeholder' });
   },
 
-  tecla(alvo, key, { ctrl = false, shift = false } = {}) {
+  tecla(alvo, key, { ctrl = false, shift = false, alt = false } = {}) {
+    const CODIGOS = { ' ': 'Space', '/': 'Slash', '\\': 'Backslash' };
     const ev = new this.w.KeyboardEvent('keydown', {
-      key, code: key === ' ' ? 'Space' : key, ctrlKey: ctrl, shiftKey: shift,
+      key, code: CODIGOS[key] || key, ctrlKey: ctrl, shiftKey: shift, altKey: alt,
       bubbles: true, cancelable: true, composed: true,
     });
     alvo.dispatchEvent(ev);

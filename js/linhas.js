@@ -30,6 +30,11 @@ function criarLinhaDOM(valor = '', apos = null, focar = true) {
     'NN': '\\mathbb{N}',
     'ZZ': '\\mathbb{Z}'
   };
+  // "/" é divisão (÷), tratado no keydown abaixo; aqui só tiramos o "/ = fração" do MathLive
+  mf.keybindings = [
+    ...mf.keybindings.filter(k => !/^(alt\+)?(shift\+)?\/$/.test(k.key)),
+    { key: '/', ifMode: 'math', command: ['insert', '\\div'] },
+  ];
 
   const rodarAnalise = () => {
     const { avisos } = analisarLinha(mf.value);
@@ -86,6 +91,18 @@ function criarLinhaDOM(valor = '', apos = null, focar = true) {
       e.stopPropagation(); // impede o MathLive de abrir o modo LaTeX dele
       registrar('usuario', `${e.key === '\\' ? '\\' : 'Ctrl+Espaço'} (abrir catálogo)`, ctxLinha(mf));
       abrirCatalogo(mf);
+      return;
+    }
+
+    // "/" = divisão (÷); Alt+/ = fração. Tratado aqui pelo caractere (e.key) para
+    // funcionar em qualquer layout (no ABNT2 o "/" é outra tecla; AltGr+Q manda Ctrl+Alt).
+    if (e.key === '/') {
+      e.preventDefault();
+      e.stopPropagation();
+      const fracao = e.altKey && !e.ctrlKey;
+      registrar('usuario', fracao ? 'Alt+/ (fração)' : '/ (divisão)', ctxLinha(mf));
+      if (fracao) mf.insert('\\frac{#@}{#?}', { selectionMode: 'placeholder' });
+      else mf.insert('\\div');
       return;
     }
 

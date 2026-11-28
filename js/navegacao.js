@@ -26,6 +26,26 @@ const FECHA_DELIM = {
   '\\langle': '\\rangle', '\\lfloor': '\\rfloor', '\\lceil': '\\rceil',
 };
 
+// Se o cursor está na base de uma potência (grupo \left. ... \right. seguido de
+// expoente), retorna uma função que leva o cursor ao expoente; senão, null.
+function baseDePotencia(mf, at) {
+  const lr = at && at.parent;
+  if (!lr || lr.type !== 'leftright' || lr.rightDelim !== '.') return null;
+  const sup = lr.rightSibling;
+  const expoente = sup && sup.type === 'subsup' && sup.superscript;
+  const model = mf._mathfield.model;
+  if (!expoente || !expoente.length || typeof model.offsetOf !== 'function') return null;
+  return () => {
+    const vazio = expoente.find(a => a.type === 'placeholder');
+    if (vazio) {
+      const fim = model.offsetOf(vazio);
+      mf.selection = { ranges: [[fim - 1, fim]] };
+    } else {
+      mf.position = model.offsetOf(expoente[expoente.length - 1]);
+    }
+  };
+}
+
 // Se o Enter foi "consumido" (parêntese ou template), retorna a descrição
 // do que foi feito (vai para o log); senão, null.
 function confirmarCampo(mf) {
@@ -49,6 +69,27 @@ function confirmarCampo(mf) {
   //    (rightDelim '?', quase invisível). Ao confirmar, o ")" vira real, senão
   //    parece que o cursor não saiu e o Enter seguinte "quebra a linha do nada".
   const at = atomoNoCursor(mf);
+  // 2a) Base de potência (item "pot": \left.base\right.^{expoente}): o Enter vai
+  //     direto para o expoente. Base com mais de um termo ganha parênteses,
+  //     senão "x+1" com expoente 2 pareceria "1 ao quadrado".
+  const irExpoente = baseDePotencia(mf, at);
+  if (irExpoente) {
+    const lr = at.parent;
+    const termos = lr.body.filter(a => a.type !== 'first').length;
+    let fez = 'saiu da base e foi para o expoente';
+    if (FECHA_DELIM[lr.leftDelim]) {           // digitou "(" logo no começo da base
+      lr.rightDelim = FECHA_DELIM[lr.leftDelim];
+      fez = `fechou "${lr.rightDelim}" na base e foi para o expoente`;
+    } else if (termos > 1) {
+      lr.leftDelim = '(';
+      lr.rightDelim = ')';
+      fez = 'pôs a base entre parênteses e foi para o expoente';
+    }
+    mf._mathfield.requestUpdate && mf._mathfield.requestUpdate();
+    irExpoente();
+    persistir();
+    return fez;
+  }
   if (at && at.parent && at.parent.type === 'leftright') {
     const lr = at.parent;
     const fechouFantasma = lr.rightDelim === '?' && FECHA_DELIM[lr.leftDelim];

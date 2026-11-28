@@ -3,6 +3,8 @@ const SNIPPETS = [
   { gatilho: 'sis', label: 'Sistema / Por partes', preview: '{ ...', latex: '\\begin{cases} #? \\\\ #0 \\end{cases}' },
   { gatilho: 'mat', label: 'Matriz 2×2 (parênteses)', preview: '( a b )', latex: '\\begin{pmatrix} #? & #0 \\\\ #0 & #0 \\end{pmatrix}' },
   { gatilho: 'bmat', label: 'Matriz 2×2 (colchetes)', preview: '[ a b ]', latex: '\\begin{bmatrix} #? & #0 \\\\ #0 & #0 \\end{bmatrix}' },
+  // Base num grupo invisível (\left. \right.): o cursor começa na base e o Enter vai para o expoente
+  { gatilho: 'pot', label: 'Potência (base e expoente)', preview: 'xⁿ', latex: '\\left.#?\\right.^{#0}', palavras: 'exponenciacao expoente elevado potencia quadrado cubo' },
   { gatilho: 'rai', label: 'Raiz quadrada', preview: '√x', latex: '\\sqrt{#?}' },
   { gatilho: 'nrai', label: 'Raiz enésima', preview: 'ⁿ√x', latex: '\\sqrt[#?]{#0}' },
   { gatilho: 'lim', label: 'Limite', preview: 'lim x→∞', latex: '\\lim_{#? \\to #0}' },

@@ -13,8 +13,9 @@ const MAX_PASSOS = 30;
 class FalhaTeste extends Error {}
 const falhar = (msg) => { throw new FalhaTeste(msg); };
 
-// Conteúdo sem delimitadores: o Enter pode fechar parênteses, mas não mexer no resto
-const essencia = (v) => v.replace(/\\left|\\right|[()\s]/g, '');
+// Conteúdo sem delimitadores: o Enter pode fechar parênteses (ou pôr parênteses
+// na base de uma potência, \left. → \left( ), mas não mexer no resto
+const essencia = (v) => v.replace(/\\left\.?|\\right\.?|[()\s]/g, '');
 
 // Aperta Enter (preenchendo cada campo vazio com "1") até criar a linha nova
 function confirmarAteQuebrar(mf) {
@@ -157,6 +158,58 @@ function gerarCasos() {
         },
       });
     }
+  }
+
+  // 4b) "/" é divisão; Alt+/ é fração
+  casos.push({
+    grupo: 'Teclas / e Alt+/',
+    nome: '"8/2" vira 8÷2',
+    rodar: () => {
+      const mf = Motor.linhaNova();
+      Motor.digitar(mf, '8');
+      Motor.tecla(mf, '/');
+      Motor.digitar(mf, '2');
+      if (mf.value !== '8\\div2') falhar(`ficou ${mf.value}`);
+      return mf.value;
+    },
+  });
+  casos.push({
+    grupo: 'Teclas / e Alt+/',
+    nome: '"8" Alt+/ "2" vira fração',
+    rodar: () => {
+      const mf = Motor.linhaNova();
+      Motor.digitar(mf, '8');
+      Motor.tecla(mf, '/', { alt: true });
+      Motor.digitar(mf, '2');
+      // o MathLive escreve frações de um dígito na forma curta (\frac82)
+      if (!['\\frac{8}{2}', '\\frac82'].includes(mf.value)) falhar(`ficou ${mf.value}`);
+      return mf.value;
+    },
+  });
+
+  // 4c) Potência (pot): começa na base; Enter vai para o expoente
+  const potencias = [
+    { base: 'x', exp: 'n+1', esperado: '\\left.x\\right.^{n+1}' },
+    { base: 'x+1', exp: 'n', esperado: '\\left(x+1\\right)^{n}' },
+    { base: '(x+1', exp: 'n', esperado: '\\left(x+1\\right)^{n}' },
+    { base: '2a', exp: '3', esperado: '\\left(2a\\right)^3' },
+  ];
+  for (const p of potencias) {
+    casos.push({
+      grupo: 'Potência: base → Enter → expoente',
+      nome: `base "${p.base}", expoente "${p.exp}"`,
+      rodar: () => {
+        const mf = Motor.linhaNova();
+        Motor.inserir(mf, '\\left.#?\\right.^{#0}');
+        Motor.digitar(mf, p.base);
+        Motor.tecla(mf, 'Enter');
+        if (!Motor.noCampoVazio(mf)) falhar(`o Enter não foi para o expoente: ${mf.value}`);
+        Motor.digitar(mf, p.exp);
+        if (mf.value !== p.esperado) falhar(`esperado ${p.esperado}, ficou ${mf.value}`);
+        const fim = confirmarAteQuebrar(mf);
+        return `${mf.value} (${fim.passos} Enter(s) até a linha nova)`;
+      },
+    });
   }
 
   // 5) Catálogo pela tecla \ com busca

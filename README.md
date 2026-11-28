@@ -11,13 +11,16 @@ Caderno de rascunho matemático 100% no navegador: cada linha é um campo [MathL
 | `Shift+Enter` | Nova linha direto, de qualquer lugar |
 | `Ctrl+D` | Duplica a linha atual |
 | `Backspace` (linha vazia) | Remove a linha e volta para a anterior |
-| `/` | Fração |
+| `/` | Divisão (`÷`) |
+| `Alt+/` | Fração (também `frac` + `Tab` ou `\frac` no catálogo) |
 | `Tab` | Aceita a sugestão |
 | `\` ou `Ctrl+Espaço` | Abre o catálogo com barra de busca (`↑`/`↓` navega, `Enter`/`Tab` insere, `Esc` fecha) |
 
-Gatilhos de snippet (digitados direto na linha): `sis`, `mat`, `bmat`, `rai`, `nrai`, `lim`, `int`, `sum`, `der`, `par`, `vet`, `norm`, `sen`, além das funções definidas na folha (ex.: `f(x) = ...`).
+Gatilhos de snippet (digitados direto na linha): `sis`, `mat`, `bmat`, `pot`, `rai`, `nrai`, `lim`, `int`, `sum`, `der`, `par`, `vet`, `norm`, `sen`, além das funções definidas na folha (ex.: `f(x) = ...`).
 
 O catálogo também tem letras gregas, relações, conjuntos, setas e funções, e busca pelo nome em português (ex.: `\pertence`, `\infinito`, `\uniao`). Se a busca não encontra nada, `Enter` insere o comando LaTeX digitado (ex.: `\aleph`).
+
+**Potência** (`pot`, ou `\expoente` / `\potencia` no catálogo): o cursor começa na **base**; `Enter` leva ao **expoente**. Se a base tem mais de um termo (ex.: `x+1`), ela ganha parênteses sozinha: `(x+1)ⁿ`.
 
 ## Dados
 
